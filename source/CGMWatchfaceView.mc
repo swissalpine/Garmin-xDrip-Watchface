@@ -276,6 +276,8 @@ class CGMWatchfaceView extends Ui.WatchFace {
                 anzeigeFehler += "\nBluetooth?";
             } else if( fehler_code == -300 ) {
                 anzeigeFehler += "\nSettings?";
+            } else if( fehler_code == -403 ) {
+                anzeigeFehler += "\nMemory?"; // makeWebRequest may only receive 32 kB of data
             }
         }
         if( anzeigeFehler.equals("") == false && System.getDeviceSettings().phoneConnected == false ) {
