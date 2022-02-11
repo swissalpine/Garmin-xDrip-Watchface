@@ -20,7 +20,7 @@ class CGMWatchfaceBGServiceDelegate extends Toybox.System.ServiceDelegate {
         if (ActivityMonitor has :getHeartRateHistory) {
             var hrHistory =  ActivityMonitor.getHeartRateHistory(1, true);
             heartrate = hrHistory.next().heartRate;
-            if( heartrate == ActivityMonitor.INVALID_HR_SAMPLE ) { // Plausibilität des Wertes prüfen
+            if( heartrate == ActivityMonitor.INVALID_HR_SAMPLE ) { // Plausibilitaet des Wertes pruefen
                 heartrate = null; // Wenn nicht plausibel, variable leeren
             }
         } else {
@@ -38,6 +38,10 @@ class CGMWatchfaceBGServiceDelegate extends Toybox.System.ServiceDelegate {
             var nightscoutURL = App.getApp().getProperty("URL").toString();
             if( nightscoutURL != null ) {
                 url = "https://" + nightscoutURL + "/api/v1/entries/sgv.json?count=12"; // Nightscout-URL
+            }
+            var nightscoutToken = App.getApp().getProperty("NsToken").toString();
+            if( nightscoutToken != null) {
+                url = url + "&token=" + nightscoutToken; // add Nightscout Token
             }
         }
         if(steps != null) {
