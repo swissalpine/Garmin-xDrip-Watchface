@@ -202,7 +202,7 @@ class CGMWatchfaceView extends Ui.WatchFace {
                 noAAPS = true;
                 if( punkte[0]["aaps"] != null ) {
                     aaps = punkte[0]["aaps"].toString();
-                    noAAPS = false;
+                    noAAPS = true;
                     var index1 = null, index2 = null, index3 = null, index4 = null, index5 = null;
                     if( aaps != null && aaps.equals("") == false ) {
                         anzeigeIOB = "-- U";
@@ -415,7 +415,7 @@ class CGMWatchfaceView extends Ui.WatchFace {
                 var barHeight = hHeight+8-dc.getFontDescent(Gfx.FONT_SMALL)+2*(constAscentFontSmall+constSpace)+constAscentFontSmall;
                 var polygonPosition = barHeight - ( (steps * barHeight) / stepGoal);
                 if( polygonPosition < -5 ) { polygonPosition = -5; }
-                dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_BLACK); // Füllung
+                dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_BLACK); // Fï¿½llung
                 var polygon = [
                     [hWidth+4, polygonPosition+12],
                     [hWidth+4, polygonPosition],
@@ -557,7 +557,7 @@ class CGMWatchfaceView extends Ui.WatchFace {
             );
             // Battery state
             var battery = batteryLoad * 18 / 100;
-            dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_TRANSPARENT); // Füllung
+            dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_TRANSPARENT); // Fï¿½llung
             dc.fillRoundedRectangle(
                 hWidth-constSpaceBar-14+2,
                 hHeight-8-constAscentFontNumber+constDescentFontNumber-constSpace-dc.getFontHeight(Gfx.FONT_MEDIUM)-constSpace-22+2,
