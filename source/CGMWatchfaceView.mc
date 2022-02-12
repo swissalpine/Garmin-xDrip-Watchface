@@ -276,6 +276,8 @@ class CGMWatchfaceView extends Ui.WatchFace {
                 anzeigeFehler += "\nBluetooth?";
             } else if( fehler_code == -300 ) {
                 anzeigeFehler += "\nSettings?";
+            } else if( fehler_code == -403 ) {
+                anzeigeFehler += "\nMemory?"; // makeWebRequest may only receive 32 kB of data
             }
         }
         if( anzeigeFehler.equals("") == false && System.getDeviceSettings().phoneConnected == false ) {
@@ -289,7 +291,7 @@ class CGMWatchfaceView extends Ui.WatchFace {
         //anzeigeBasal = "120%";
         //anzeigeIOB = "12,1";*/
 
-//! HIGH POWER
+        //! HIGH POWER
         if( isHighPower == true || lowPowerModeEnabled == false) {
             // Update the view
             var time = View.findDrawableById("TimeLabel");
@@ -330,8 +332,10 @@ class CGMWatchfaceView extends Ui.WatchFace {
             var iobAnzeige = View.findDrawableById("iobLabel");
             var cobAnzeige = View.findDrawableById("cobLabel");
             var basalAnzeige = View.findDrawableById("basalLabel");
+            var tempSpaceIncrease = 0;
 
             if( noAAPS == true ) {
+                tempSpaceIncrease = 25;
                 anzeigeIOB = steps != null ? steps.toString() : "--";
                 iobAnzeige.setColor(Gfx.COLOR_LT_GRAY);
                 anzeigeBasal = stairs != null ? stairs.toString() : "--";
@@ -343,7 +347,7 @@ class CGMWatchfaceView extends Ui.WatchFace {
             if( anzeigeIOB != null && anzeigeIOB.equals("") == false ) {
                 iobAnzeige.setText(anzeigeIOB);
                 iobAnzeige.setLocation(
-                    hWidth+constSpaceBar,
+                    hWidth+constSpaceBar+tempSpaceIncrease,
                     hHeight+8-dc.getFontDescent(Gfx.FONT_SMALL)
                 );
             }
@@ -351,7 +355,7 @@ class CGMWatchfaceView extends Ui.WatchFace {
             if( anzeigeBasal != null && anzeigeBasal.equals("") == false ) {
                 basalAnzeige.setText(anzeigeBasal);
                 basalAnzeige.setLocation(
-                    hWidth+constSpaceBar,
+                    hWidth+constSpaceBar+tempSpaceIncrease,
                     hHeight+8-dc.getFontDescent(Gfx.FONT_SMALL)+constAscentFontSmall+constSpace
                 );
             }
@@ -359,7 +363,7 @@ class CGMWatchfaceView extends Ui.WatchFace {
             if( anzeigeCOB != null && anzeigeCOB.equals("") == false ) {
                 cobAnzeige.setText(anzeigeCOB);
                 cobAnzeige.setLocation(
-                    hWidth+constSpaceBar,
+                    hWidth+constSpaceBar+tempSpaceIncrease,
                     hHeight+8-dc.getFontDescent(Gfx.FONT_SMALL)+2*(constAscentFontSmall+constSpace)
                 );
             }
@@ -598,19 +602,19 @@ class CGMWatchfaceView extends Ui.WatchFace {
             if( noAAPS == true ) {
                 var bmp = Ui.loadResource(Rez.Drawables.steps);
                 dc.drawBitmap(
-                    hWidth+constSpaceBar+dc.getTextWidthInPixels(anzeigeIOB, Gfx.FONT_SMALL)+5,
+                    hWidth+constSpaceBar,
                     hHeight+8+1,
                     bmp
                 );
                 bmp = Ui.loadResource(Rez.Drawables.stairs);
                 dc.drawBitmap(
-                    hWidth+constSpaceBar+dc.getTextWidthInPixels(anzeigeBasal, Gfx.FONT_SMALL)+5,
+                    hWidth+constSpaceBar,
                     hHeight+8-dc.getFontDescent(Gfx.FONT_SMALL)+constAscentFontSmall+2*constSpace+1,
                     bmp
                 );
                 bmp = Ui.loadResource(Rez.Drawables.heart);
                 dc.drawBitmap(
-                    hWidth+constSpaceBar+dc.getTextWidthInPixels(anzeigeCOB, Gfx.FONT_SMALL)+5,
+                    hWidth+constSpaceBar,
                     hHeight+8-dc.getFontDescent(Gfx.FONT_SMALL)+2*(constAscentFontSmall+constSpace)+constSpace+1,
                     bmp
                 );
