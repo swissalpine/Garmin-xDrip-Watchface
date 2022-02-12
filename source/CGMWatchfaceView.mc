@@ -271,13 +271,17 @@ class CGMWatchfaceView extends Ui.WatchFace {
 
         // Fehleranzeige
         if( fehler != null && fehler == true ) {
+            // https://developer.garmin.com/connect-iq/api-docs/Toybox/Communications.html
             anzeigeFehler = "Error: " + fehler_code;
-            if( fehler_code == -104 || fehler_code == -1 || fehler_code == -2 ) {
+            if( fehler_code == -104 || fehler_code == -1 || fehler_code == -2 ) { 
+                // BLE_CONNECTION_UNAVAILABLE, BLE_ERROR, BLE_HOST_TIMEOUT
                 anzeigeFehler += "\nBluetooth?";
             } else if( fehler_code == -300 ) {
+                // NETWORK_REQUEST_TIMED_OUT
                 anzeigeFehler += "\nSettings?";
-            } else if( fehler_code == -403 ) {
-                anzeigeFehler += "\nMemory?"; // makeWebRequest may only receive 32 kB of data
+            } else if( fehler_code == -403) {
+                // NETWORK_RESPONSE_OUT_OF_MEMORY
+                anzeigeFehler += "\nMemory?";
             }
         }
         if( anzeigeFehler.equals("") == false && System.getDeviceSettings().phoneConnected == false ) {
