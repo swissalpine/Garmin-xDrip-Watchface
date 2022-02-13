@@ -7,6 +7,7 @@ using Toybox.Graphics as Gfx;
 using Toybox.System as Sys;
 using Toybox.Lang as Lang;
 using Toybox.Application as App;
+using Toybox.Time as Time;
 using Toybox.Time.Gregorian as Gregorian;
 using Toybox.Background;
 using Toybox.ActivityMonitor;
@@ -25,6 +26,7 @@ var showActivity = 0, counterActivityAnzeige = 0;
 var showNotification = 0;
 var BGFarbe = false, BarsFarbe = true;
 var bmp;
+var dev; // Device settings
 
 class CGMWatchfaceView extends Ui.WatchFace {
 
@@ -33,6 +35,12 @@ class CGMWatchfaceView extends Ui.WatchFace {
     }
 
     // Load your resources here
+    // BTL Note: This method will always be called when the watchface has previously been unloaded
+    //   from device memory and reloaded. In other words, if the user has been recording an activity
+    //   and then returns to the watchface, the watchface resources will be reloaded and this layout
+    //   will be called. In comparison, the onShow() method will be called every time the watchface
+    //   comes into view, even if the resources are still loaded into memory. Therefore we want to
+    //   recall the CGM data here instead of onShow() to make the app more efficient.
     function onLayout(dc) {
         height = dc.getHeight();
         width = dc.getWidth();
@@ -62,6 +70,23 @@ class CGMWatchfaceView extends Ui.WatchFace {
         if( eco == null ) { eco = 0; }
         if( pinfit == null ) { pinfit = 0; }
         if( showNotification == null ) { showNotification = 1; }
+        
+        // Recall CGM data safely.
+        if( punkte == null ) {
+	    	var temp = App.Storage.getValue("punkteWatchface");
+	        if( temp!= null && temp instanceof Lang.Array ) {
+	        	punkte = temp;
+//	        	Sys.println("Recalled punkte in onShow()"); 
+	        }
+	        else {
+//	        	Sys.println("WARNING - could not recall punkte in onShow(), trying background data");
+				// Since we could not recall the lang array from app storage, attempt to get the last
+				// background data directly from CIQ. Data is delivered via AppBase.onBackgroundData(),
+				// and is reset to null once data has been delivered to the main process. This method
+				// always returns null in the main application's process.
+	        	Background.getBackgroundData();
+	        }
+	    }
     }
 
     // Called when this View is brought to the foreground. Restore
@@ -70,11 +95,12 @@ class CGMWatchfaceView extends Ui.WatchFace {
     function onShow() {
         //BTL
         isClosing = false;
-        var temp = App.Storage.getValue("punkteWatchface");
-        if( temp != null && temp instanceof Lang.Array) {
-            punkte = temp;
-            calculation = true;
-        }
+        calculation = true;
+        
+        // BTL - Technically we don't need to call this here since it also gets called in onUpdate(),
+        // however there could be a small time delay before onUpdate() is called, and we want to schedule
+        // the background event as soon as possible if it is stale so that we get data sooner. 
+        registerBackgroundEvent();
     }
 
     // Update the view
@@ -85,6 +111,15 @@ class CGMWatchfaceView extends Ui.WatchFace {
         if(isClosing){
             return;
         }
+        
+    	// Get phone connection status prior to checking for background scheduling. This is
+    	// necessary for other code to execute in onUpdate().
+        dev = Sys.getDeviceSettings();
+        
+    	// BTL - Update device settings and check if background event should be registered
+    	// now or later. Assumes re-entrancy at any point in the application lifecycle.
+    	registerBackgroundEvent();
+    	
         setLayout(Rez.Layouts.WatchFace(dc));
 
         var farbeZielbereich = Gfx.COLOR_GREEN, farbeAlarm = Gfx.COLOR_YELLOW;
@@ -104,7 +139,7 @@ class CGMWatchfaceView extends Ui.WatchFace {
         var info = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
         var datum = info.day_of_week.substring(0,3) + " " + info.day;
         var hours = clockTime.hour;
-        var dev = Sys.getDeviceSettings();
+
         if( dev.is24Hour == false ) {
             if (hours == 0) {
                 hours = 12;
@@ -113,16 +148,6 @@ class CGMWatchfaceView extends Ui.WatchFace {
             }
         }
         var timeString = Lang.format(timeFormat, [hours, clockTime.min.format("%02d")]);
-
-        // Background-Prozess neu starten, falls gestoppt
-        if( Sys has :ServiceDelegate && Sys.getDeviceSettings().phoneConnected ) {
-            var lastTime = Background.getLastTemporalEventTime();
-            if (lastTime == null || ( lastTime != null && lastTime.value() < Time.now().value() - 600) ) {
-                Background.registerForTemporalEvent(Time.now());
-                adjustTime = false;
-            }
-        }
-
 
         // Heartrate & Steps
         // Schritte einlesen
@@ -278,7 +303,7 @@ class CGMWatchfaceView extends Ui.WatchFace {
                 anzeigeFehler += "\nSettings?";
             }
         }
-        if( anzeigeFehler.equals("") == false && System.getDeviceSettings().phoneConnected == false ) {
+        if( anzeigeFehler.equals("") == false && dev.phoneConnected == false ) {
             anzeigeFehler = "Bluetooth!";
         }
 
@@ -743,6 +768,21 @@ class CGMWatchfaceView extends Ui.WatchFace {
     // state of this View here. This includes freeing resources from
     // memory.
     function onHide() {
+//    	Sys.println(Time.now().value().toString() + ": " + "onHide()");
+    	if( punkte != null && punkte instanceof Lang.Array && !isBackground ) {
+//    		Sys.println(Time.now().value().toString() + ": " + "Saving punkte in onHide()");
+    		App.Storage.setValue("punkteWatchface", punkte);  
+    	}
+//    	else {
+//    		Sys.println(Time.now().value().toString() + ": " + "Did NOT save punkte onHide()");
+//    	}
+
+		// Free resources
+		img_steps = null;
+    	img_time = null;
+    	img_heart = null;
+    	img_bluetooth = null;
+    	img_trend = null;
     }
 
     // The user has just looked at their watch. Timers and animations may be started here.
@@ -759,6 +799,79 @@ class CGMWatchfaceView extends Ui.WatchFace {
     // Verzoegerung ermitteln
     function minutesFromTimestamp(now, timestamp) {
         return( (now - timestamp/1000) / 60 );
+    }
+    
+    //! BTL - Manage the background event scheduling so we always get the most accurate data
+    function registerBackgroundEvent() {        
+    	if( !backgroundEventNeedsUpdate || isBackground || isClosing ) {
+			return;
+		}
+    	var now = Time.now();
+    	if( dev == null ) {
+    		dev = Sys.getDeviceSettings();
+    	}
+        
+    	// Cancel the repeated background search if phone not connected. This prevents incurring
+    	// the 5 minute background delay penalty while phone is disconnected.
+    	if (false == dev.phoneConnected) {
+//    		Sys.println(now.value().toString() + ": " + "registerBackgroundEvent(): Phone not connected");
+			Background.deleteTemporalEvent();
+			adjustTime = false;
+			nextSyncTime = null;
+			backgroundEventNeedsUpdate = true;
+			return;
+		}
+    	
+    	// If last reading was out of date, we need to sync a new time 2 readings in the future.
+		if( adjustTime && nextSyncTime != null && nextSyncTime instanceof Time.Moment) {
+//			Sys.println(now.value().toString() + ": " + "registerBackgroundEvent(): Register Time = " + nextSyncTime.value().toString());
+			try {
+				Background.registerForTemporalEvent( nextSyncTime );
+			}
+			catch( ex instanceof Background.InvalidBackgroundTimeException ) {
+				if( nextSyncTime.value() <= 600 ) {
+					var adjustedTime = now.add( nextSyncTime );
+					Background.registerForTemporalEvent( adjustedTime );
+				}
+				Sys.println(now.value().toString() + ": " + ex.toString() );
+			}
+			finally {
+				nextSyncTime = null;
+				backgroundEventNeedsUpdate = false;
+				return;
+			}
+		}
+
+		// A new reading came in and the timestamp is recent enough not to trigger a re-sync,
+		// so schedule exactly 5 minutes from last time. Use a moment because it does not impose a 5-minute restriction
+		// when the application starts like it would if we used a duration.
+    	var lastBackgroundTime = Background.getLastTemporalEventTime();
+//    	Sys.println(now.value().toString() + ": " + "registerBackgroundEvent(): lastBackgroundTime = " + lastBackgroundTime.value().toString());
+    	if( lastBackgroundTime != null && lastBackgroundTime instanceof Time.Moment ) {
+    		var delta = new Time.Moment( now.value() - 300 );
+			if ( lastBackgroundTime.lessThan( delta ) ) {
+				// Schedule reading immediately since it is out of date
+				Background.registerForTemporalEvent( now );
+//				Sys.println(now.value().toString() + ": " + "registerBackgroundEvent(): Register time = NOW");
+			}
+			else if( lastBackgroundTime != null ) {
+				var fiveMinutes = new Time.Duration(300);
+			    var nextTime = lastBackgroundTime.add( fiveMinutes );
+			    Background.registerForTemporalEvent( nextTime );
+//			    Sys.println(now.value().toString() + ": " + "registerBackgroundEvent(): Register time = " + nextTime.value().toString());
+	    	}
+	    }
+	    else if( lastBackgroundTime != null && lastBackgroundTime instanceof Time.Duration ) {
+	    	Background.registerForTemporalEvent( now );
+//			Sys.println(now.value().toString() + ": " + "registerBackgroundEvent(): WARNING - last time was a duration, re-register time = NOW");
+	    }
+	    else {
+	    	Background.registerForTemporalEvent( now );
+//			Sys.println(now.value().toString() + ": " + "registerBackgroundEvent(): No valid background time, register time = NOW");
+		}
+	    
+    	backgroundEventNeedsUpdate = false;
+    	adjustTime = false;
     }
 
 }

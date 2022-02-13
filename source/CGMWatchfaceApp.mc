@@ -12,12 +12,13 @@ var pinfit = 0;
 var eco = 0;
 var punkte;
 var calculation = true;
-var nextTime;
+var nextSyncTime;
 
 //BTL
 var isBackground = false;
 var isClosing = false;
 var isHighPower = true;
+var backgroundEventNeedsUpdate = true;
 
 var lowPowerModeEnabled = false;
 
@@ -41,26 +42,19 @@ class CGMWatchfaceApp extends App.AppBase {
         //widgets, settings menu, activity, etc. This will always be called in a watch
         //face when the face is hidden.
         isClosing = true;
+        
+        Background.deleteTemporalEvent();
+        
         //Make sure we are not currently in the background thread, since you cannot use
-        //the object store in the background context
-        if( false == isBackground ) {
-            App.Storage.setValue("punkteWatchface", punkte);
-        }
+    	//the object store in the background context
+    	if( isBackground != null && false == isBackground && punkte != null && punkte instanceof Lang.Array ) {
+//    		Sys.println(Time.now().value().toString() + ": " + "Saving punkte in onStop()"); 
+    		App.Storage.setValue("punkteWatchface", punkte);
+    	}
     }
 
     // Return the initial view of your application here
     function getInitialView() {
-        if( Toybox.System has :ServiceDelegate && System.getDeviceSettings().phoneConnected ) {
-            //Sys.println("InitialView: has Service Delegate");
-            var lastTime = Background.getLastTemporalEventTime();
-            if (lastTime != null) {
-                var nextTime = lastTime.add(new Time.Duration(5 * 60));
-                Background.registerForTemporalEvent(nextTime);
-            } else {
-                Background.registerForTemporalEvent(Time.now());
-            }
-            adjustTime = false;
-        }
         return [ new CGMWatchfaceView() ];
     }
 
@@ -95,12 +89,15 @@ class CGMWatchfaceApp extends App.AppBase {
                 }
                 duration = differenz != null && differenz < (10 + delay) ? new Time.Duration(energy * 5 * 60 + 15 + delay) : new Time.Duration(energy * 5 * 60);
             }
-            nextTime = lastTime != null ? lastTime.add(duration) : Time.now();
+            nextSyncTime = lastTime != null ? lastTime.add(duration) : Time.now();
         } else {
             fehler_code = data;
-            nextTime = lastTime != null ? lastTime.add(new Time.Duration(5 * 60)) : Time.now();
+            nextSyncTime = lastTime != null ? lastTime.add(new Time.Duration(5 * 60)) : Time.now();
         }
-        Background.registerForTemporalEvent(nextTime);
+        
+        // Signal to schedule a new background request on the next update
+        backgroundEventNeedsUpdate = true;
+		WatchUi.requestUpdate();
     }
 
     function getServiceDelegate(){
