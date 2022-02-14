@@ -791,13 +791,6 @@ class CGMWatchfaceView extends Ui.WatchFace {
 //    	else {
 //    		Sys.println(Time.now().value().toString() + ": " + "Did NOT save punkte onHide()");
 //    	}
-
-		// Free resources
-		img_steps = null;
-    	img_time = null;
-    	img_heart = null;
-    	img_bluetooth = null;
-    	img_trend = null;
     }
 
     // The user has just looked at their watch. Timers and animations may be started here.
