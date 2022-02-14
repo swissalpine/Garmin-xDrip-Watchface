@@ -37,9 +37,9 @@ class CGMWatchfaceView extends Ui.WatchFace {
         height = dc.getHeight();
         width = dc.getWidth();
         hHeight = height/2;
-        hWidth = width/2 + 2;
+        hWidth = width/2;
         constSpace = 5;
-        constSpaceBar = 4+8;
+        constSpaceBar = 10;
         constAscentFontSmall = dc.getFontAscent(Gfx.FONT_SMALL);
         constAscentFontNumber = dc.getFontAscent(Gfx.FONT_NUMBER_MEDIUM);
         constDescentFontNumber = dc.getFontDescent(Gfx.FONT_NUMBER_MEDIUM);
@@ -404,9 +404,9 @@ class CGMWatchfaceView extends Ui.WatchFace {
             }
             dc.setPenWidth(5);
             dc.drawLine(
-                hWidth-2,
+                hWidth,
                 0,
-                hWidth-2,
+                hWidth,
                 hoeheBalken
             );
             // Horizontale Trennlinien
@@ -414,11 +414,11 @@ class CGMWatchfaceView extends Ui.WatchFace {
             dc.drawLine(
                 0,
                 hHeight,
-                hWidth-5,
+                hWidth-3,
                 hHeight
             );
             dc.drawLine(
-                hWidth+1,
+                hWidth+5,
                 hHeight,
                 width,
                 hHeight
@@ -430,10 +430,10 @@ class CGMWatchfaceView extends Ui.WatchFace {
                 if( polygonPosition < -5 ) { polygonPosition = -5; }
                 dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_BLACK); // Fuellung
                 var polygon = [
-                    [hWidth, polygonPosition+12],
-                    [hWidth, polygonPosition],
-                    [hWidth-4, polygonPosition+4],
-                    [hWidth-4, polygonPosition+16]
+                    [hWidth+3, polygonPosition+12],
+                    [hWidth+3, polygonPosition],
+                    [hWidth-3, polygonPosition+4],
+                    [hWidth-3, polygonPosition+16]
                 ];
                 dc.fillPolygon(polygon);
             }
