@@ -123,6 +123,7 @@ Some of the codes are handled explicitely:
 ------------------------
 ## **Changelog**
 
+V3.XX - Swap Icons and Text for steps / stairs Up / heartrate and exchange some icons </br>
 V3.56 - Fix for display error with double trend arrows (Thanks to Trenar!) </br>
 V3.55 - New function and setting: Low power mode (recommended for devices with amoled display) </br>
 V3.52 - Support for new devices </br>
@@ -177,5 +178,6 @@ This Watchface uses the
 <a target="_blank" href="https://icons8.com/icon/99626/down-right">Down Right</a>,
 <a target="_blank" href="https://icons8.com/icon/86196/alarm-clock">Alarm Clock</a>,
 <a target="_blank" href="https://icons8.com/icon/86260/down">Down</a> 
+<a target="_blank" href="https://icons8.com/icon/22516/shoe-print">Shoe Print</a>
 icons by <a target="_blank" href="https://icons8.com">Icons8</a>
 
