@@ -201,6 +201,7 @@ class CGMWatchfaceView extends Ui.WatchFace {
                 noAAPS = true;
                 if( punkte[0]["aaps"] != null ) {
                     aaps = punkte[0]["aaps"].toString();
+                    noAAPS = false;
                     var index1 = null, index2 = null, index3 = null, index4 = null, index5 = null;
                     if( aaps != null && aaps.equals("") == false ) {
                         anzeigeIOB = "-- U";
