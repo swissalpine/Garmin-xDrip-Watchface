@@ -8,12 +8,12 @@
     <bitmap id="stopwatch" filename="time-20.png" />
     <bitmap id="alarmclock" filename="alarm-clock-23.png" />
     <bitmap id="notification" filename="topic-20.png" />
-    <bitmap id="id_1" filename="double-down-25.png"/>
-    <bitmap id="id_2" filename="down-25.png"/>
-    <bitmap id="id_3" filename="down-right-25.png"/>
-    <bitmap id="id_4" filename="right-25.png"/>
-    <bitmap id="id_5" filename="up-right-25.png"/>
-    <bitmap id="id_6" filename="up-25.png"/>
-    <bitmap id="id_7" filename="double-up-25.png"/>
+    <bitmap id="id_1" filename="DownDown.png"/>
+    <bitmap id="id_2" filename="SingleDown.png"/>
+    <bitmap id="id_3" filename="FortyFiveDown.png"/>
+    <bitmap id="id_4" filename="Flat.png"/>
+    <bitmap id="id_5" filename="FortyFiveUp.png"/>
+    <bitmap id="id_6" filename="SingleUp.png"/>
+    <bitmap id="id_7" filename="UpUp.png"/>
 </drawables>
 
