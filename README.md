@@ -123,7 +123,8 @@ Some of the codes are handled explicitely:
 ------------------------
 ## **Changelog**
 
-V3.XX - Swap Icons and Text for steps / stairs Up / heartrate and exchange some icons </br>
+V3.61 - Swap Icons and Text for steps / stairs Up / heartrate and exchange some icons </br>
+V3.60 - Possibility to secure Nightscout with a readable token; alarm clock icon to show active alarms - Readme (all credits for these extensions to Trenar!) </br>
 V3.56 - Fix for display error with double trend arrows (Thanks to Trenar!) </br>
 V3.55 - New function and setting: Low power mode (recommended for devices with amoled display) </br>
 V3.52 - Support for new devices </br>
@@ -167,17 +168,11 @@ V1.00 - Initial release
 ## **About**
 This Watchface uses the
 <a target="_blank" href="https://icons8.com/icon/84881/heart">Heart</a>,
-<a target="_blank" href="https://icons8.com/icon/22515/footsteps">Footsteps</a>, 
-<a target="_blank" href="https://icons8.com/icon/5871/stairs-up">Stairs Up</a>,
+<a target="_blank" href="https://icons8.com/icon/5871/stairs-up">Stairs Up</a> (modified),
 <a target="_blank" href="https://icons8.com/icon/87073/topic">Topic</a>, 
 <a target="_blank" href="https://icons8.com/icon/97965/bluetooth">Bluetooth</a>,
 <a target="_blank" href="https://icons8.com/icon/85431/time">Time</a>,
-<a target="_blank" href="https://icons8.com/icon/99402/up-arrow">Up Arrow</a>,
-<a target="_blank" href="https://icons8.com/icon/99395/right-arrow">Right Arrow</a>,
-<a target="_blank" href="https://icons8.com/icon/99698/up-right">Up Right</a>,
-<a target="_blank" href="https://icons8.com/icon/99626/down-right">Down Right</a>,
-<a target="_blank" href="https://icons8.com/icon/86196/alarm-clock">Alarm Clock</a>,
-<a target="_blank" href="https://icons8.com/icon/86260/down">Down</a> 
-<a target="_blank" href="https://icons8.com/icon/22516/shoe-print">Shoe Print</a>
+<a target="_blank" href="https://icons8.com/icon/86204/alarm-clock">Alarm Clock</a>,
+<a target="_blank" href="https://icons8.com/icon/22516/shoe-print">Shoe Print</a> (modified)
 icons by <a target="_blank" href="https://icons8.com">Icons8</a>
 
