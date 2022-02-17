@@ -579,24 +579,27 @@ class CGMWatchfaceView extends Ui.WatchFace {
             );
 
             //Bluetooth connected
-            var btSymbolOffset = 0;
+            var btSymbolOffset = 3;
             if ( dev.phoneConnected ) {
+                var skipSpace = dev.alarmCount > 0 ? 16 : 20;
                 dc.drawBitmap(
-                    hWidth-constSpaceBar-12-constSpace-16,
+                    hWidth-constSpaceBar-12-constSpace-skipSpace,
                     hHeight-8-constAscentFontNumber+constDescentFontNumber-5-dc.getFontHeight(Gfx.FONT_MEDIUM)-2-25,
                     Ui.loadResource(Rez.Drawables.bluetooth)
                 );
                 btSymbolOffset = 15;
+                skipSpace = null;
             }
 
             // Alarm clock
             if ( dev.alarmCount > 0 ) {
                 dc.drawBitmap(
                     hWidth-constSpaceBar-12-constSpace-btSymbolOffset-20,
-                    hHeight-8-constAscentFontNumber+constDescentFontNumber-5-dc.getFontHeight(Gfx.FONT_MEDIUM)-2-25,
+                    hHeight-8-constAscentFontNumber+constDescentFontNumber-5-dc.getFontHeight(Gfx.FONT_MEDIUM)-2-25+1,
                     Ui.loadResource(Rez.Drawables.alarmclock)
                 );
             }
+            btSymbolOffset = null;
 
             // Draw Trend Arrow
             if (auswahlPfeil != null ) {
