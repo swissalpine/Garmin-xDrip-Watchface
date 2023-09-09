@@ -5,6 +5,8 @@ using Toybox.Communications;
 using Toybox.ActivityMonitor;
 using Toybox.Lang as Lang;
 
+var finaldata;
+
 (:background)
 class CGMWatchfaceBGServiceDelegate extends Toybox.System.ServiceDelegate {
 
@@ -58,13 +60,23 @@ class CGMWatchfaceBGServiceDelegate extends Toybox.System.ServiceDelegate {
             method(:verarbeiteWerte) );
     }
 
+    function processPebbleData(responseCode, data) {
+        if (responseCode == 200 && data != null && data["bgs"] instanceof Lang.Array && data["bgs"][0]["iob"] != null) {
+            var iob = data["bgs"][0]["iob"];
+
+            finaldata[0]["IOB"] = iob.toFloat();
+        } 
+        
+        Background.exit(finaldata);
+    }
+
     function verarbeiteWerte( responseCode, data ) {
         //Sys.println("verarbeite Werte, Code:" + responseCode);
         //Sys.println(data);
         if( responseCode == 200 ) { 
             if( data != null && data instanceof Lang.Array && data.size() > 0 && data[0]["date"] != null ) {
                 data[0] = { 
-                    "date" => data[0]["date"].toLong(), 
+                    "date" => data[0]["date"].toLong(),
                     "sgv" => data[0]["sgv"],
                     "units_hint" => data[0]["units_hint"],
                     "delta" => data[0]["delta"],
@@ -79,7 +91,18 @@ class CGMWatchfaceBGServiceDelegate extends Toybox.System.ServiceDelegate {
                     }                 
                 }
             }
-            Background.exit(data); 
+            finaldata = data;
+
+            // processPebbleData will issue Background.exit after populating finaldata[0]["IOB"] (if possible)
+            if (data[0]["IOB"] == null && data[0]["aaps"] == null) {
+                var pebbleURL = "http://127.0.0.1:17580/pebble";
+                Communications.makeWebRequest(pebbleURL, {}, 
+                    {:headers => {"Content-Type" => Communications.REQUEST_CONTENT_TYPE_URL_ENCODED},
+                    :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON},
+                    method(:processPebbleData));
+            } else {
+                Background.exit(finaldata); 
+            }
         } else { Background.exit(responseCode); }
     }
 
