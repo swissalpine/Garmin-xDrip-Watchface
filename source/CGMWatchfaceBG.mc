@@ -61,7 +61,9 @@ class CGMWatchfaceBGServiceDelegate extends Toybox.System.ServiceDelegate {
     }
 
     function processPebbleData(responseCode, data) {
-        if (responseCode == 200 && data != null && data["bgs"] instanceof Lang.Array && data["bgs"][0]["iob"] != null) {
+        if (responseCode == 200 &&
+                data != null && data["bgs"] != null && data["bgs"] instanceof Lang.Array &&
+                data["bgs"].size() > 0 && data["bgs"][0]["iob"] != null) {
             var iob = data["bgs"][0]["iob"];
 
             finaldata[0]["IOB"] = iob.toFloat();
